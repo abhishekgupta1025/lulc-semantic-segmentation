@@ -43,7 +43,7 @@ model = smp.Unet(
 
 weights_path = os.path.join(os.path.dirname(__file__), "best_loveda_resnet50.pth")
 if not os.path.exists(weights_path):
-    weights_path = "/home/abhishekg/Projects/LULC/best_loveda_resnet50.pth"
+    weights_path = "/home/abhishekg/Projects/placement/LULC/best_loveda_resnet50.pth"
 
 if os.path.exists(weights_path):
     print(f"📦 Loading weights from: {weights_path}")

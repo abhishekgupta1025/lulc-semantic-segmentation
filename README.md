@@ -3,14 +3,15 @@
 **Author:** Abhishek Gupta (Roll No: `23CE10003`)  
 **Supervision:** Dr. Rajib Maity, Department of Civil Engineering, **Indian Institute of Technology (IIT) Kharagpur**  
 **Academic Period:** Term Project (April 2026)  
-**Primary Project Directory:** [`final folder/`](file:///home/abhishekg/Projects/LULC/final%20folder)
+**Primary Project Directory:** [`final folder/`](file:///home/abhishekg/Projects/placement/LULC/final%20folder)
+**GitHub Repository:** [`abhishekgupta1025/lulc-semantic-segmentation`](https://github.com/abhishekgupta1025/lulc-semantic-segmentation) *(Private)*
 
 ---
 
 ## 📁 Repository Organization
 
 ```
-/home/abhishekg/Projects/LULC/
+/home/abhishekg/Projects/placement/LULC/
 ├── final folder/                            # 🌟 PRIMARY PRODUCTION ARCHIVE
 │   ├── code/                                # PyTorch training & 7-tier inference scripts
 │   │   ├── training.py                      # Custom U-Net training on Sentinel-2

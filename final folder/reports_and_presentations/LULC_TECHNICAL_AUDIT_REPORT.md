@@ -4,7 +4,7 @@
 **Author:** Abhishek Gupta (Roll No: `23CE10003`)  
 **Supervision:** Dr. Rajib Maity, Department of Civil Engineering, **Indian Institute of Technology (IIT) Kharagpur**  
 **Academic Period:** Term Project (April 2026)  
-**Primary Repository Path:** `/home/abhishekg/Projects/LULC`
+**Primary Repository Path:** `/home/abhishekg/Projects/placement/LULC`
 
 ---
 
@@ -13,7 +13,7 @@
 Every file, directory, model checkpoint, and notebook in this workspace has been mapped, hashed, and reconciled:
 
 ```
-/home/abhishekg/Projects/LULC
+/home/abhishekg/Projects/placement/LULC
 ├── 150k model/
 │   ├── Screenshot 2026-04-09 190435.png       [1.58 MB]  Raw Sentinel-2 10m satellite patch (Central India)
 │   └── unet_lulc_weights_full.pth             [29.43 MB] PyTorch Custom U-Net weights (149.6k patches, 7.71M params)
