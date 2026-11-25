@@ -1,63 +1,97 @@
-# Land Use Land Cover (LULC) Classification from Remote Sensing Data
+# Land Use Land Cover (LULC) Semantic Segmentation
 
 **Author:** Abhishek Gupta (Roll No: `23CE10003`)  
 **Supervision:** Dr. Rajib Maity, Department of Civil Engineering, **Indian Institute of Technology (IIT) Kharagpur**  
 **Academic Period:** Term Project (April 2026)  
-**Primary Project Directory:** [`final folder/`](file:///home/abhishekg/Projects/placement/LULC/final%20folder)
-**GitHub Repository:** [`abhishekgupta1025/lulc-semantic-segmentation`](https://github.com/abhishekgupta1025/lulc-semantic-segmentation) *(Private)*
+**GitHub Repository:** [`abhishekgupta1025/lulc-semantic-segmentation`](https://github.com/abhishekgupta1025/lulc-semantic-segmentation)
 
 ---
 
-## 📁 Repository Organization
+## 📁 Repository Structure
 
-```
-/home/abhishekg/Projects/placement/LULC/
-├── final folder/                            # 🌟 PRIMARY PRODUCTION ARCHIVE
-│   ├── code/                                # PyTorch training & 7-tier inference scripts
-│   │   ├── training.py                      # Custom U-Net training on Sentinel-2
-│   │   ├── deployement.py                   # 6-tier inference script
-│   │   ├── final_inference_pipeline.py      # Complete 7-tier + OpenCV 7x7 road morphology
-│   │   ├── advanced_losses.py               # Focal + Dice + Lovász + Boundary losses
-│   │   └── deployement_fix.txt              # DataParallel state_dict prefix stripping notes
-│   ├── models/                              # Trained Model Weights
-│   │   ├── best_loveda_resnet50.pth         # SMP ResNet-50 U-Net (32.58M params, 124.4 MB)
-│   │   └── unet_lulc_weights_full.pth       # Custom U-Net (7.71M params, 29.4 MB)
-│   ├── notebooks/                           # Google Colab Training Notebooks
-│   │   ├── Sen2_LULC_Training_Colab.ipynb   # 149.6k patch training & loss curves
-│   │   └── LoveDA_ResNet50_Deployment_Colab.ipynb # 18-cell evolutionary progression
-│   ├── reports_and_presentations/           # Reports, Presentations & Thesis
-│   │   ├── LULC_MASTER_COMPREHENSIVE_REPORT.pdf # 4-page executive PDF report
-│   │   ├── LULC_PROJECT_EXECUTIVE_REPORT.pdf    # 2-page summary PDF report
-│   │   ├── Abhishek_Gupta_23CE10003_Academic_Report.pdf # IIT KGP term paper
-│   │   ├── LULC_Presentation_SlideDeck.pdf/pptx # Project presentation slides
-│   │   └── LULC_TECHNICAL_AUDIT_REPORT.md       # Technical audit dossier
-│   ├── hf_space/                            # Hugging Face Space Gradio Web App
-│   │   ├── app.py                           # Full Gradio interactive web app
-│   │   ├── requirements.txt                 # Deployment dependencies
-│   │   ├── deploy_to_hf.sh                  # Automation script for HF Space
-│   │   └── examples/                        # Sample satellite test tiles
-│   └── sample_outputs/                      # High-res diagnostic outputs & masks
-│
-├── .venv/                                   # Local Python Virtual Environment
-├── LULC_MASTER_COMPREHENSIVE_REPORT.pdf     # Root copy of 4-page executive report
-└── LULC_PROJECT_EXECUTIVE_REPORT.pdf        # Root copy of 2-page executive report
+```text
+lulc-semantic-segmentation/
+├── src/                        # Modular PyTorch training, losses & 7-tier inference
+│   ├── __init__.py
+│   ├── model.py                # 7.71M Custom UNet & 32.58M ResNet-50 SMP UNet + safe loader
+│   ├── losses.py               # FocalLoss (gamma=2), Masked Dice, Lovasz-Softmax & BoundaryLoss
+│   ├── dataset.py              # Sen2Dataset with flips, multi-scale crop & color jitter
+│   ├── train.py                # CLI training script (--data-dir, --arch)
+│   └── inference.py            # CLI inference & 7-tier + OpenCV 7x7 morphological closing
+├── hf_space/                   # Hugging Face Spaces Gradio dashboard
+│   ├── app.py                  # Live tile fetcher & interactive Gradio UI
+│   ├── requirements.txt        # Pinned Space runtime dependencies (gradio<6.0.0)
+│   ├── deploy_to_hf.sh         # One-click Space deployment script
+│   └── examples/               # Sample sub-meter satellite tiles
+├── notebooks/                  # Google Colab training & ablation notebooks
+│   ├── Sen2_LULC_Training_Colab.ipynb
+│   └── LoveDA_ResNet50_Deployment_Colab.ipynb
+├── reports/                    # Academic thesis, executive summaries & sample outputs
+│   ├── Abhishek_Gupta_23CE10003_Academic_Report.pdf
+│   ├── LULC_MASTER_COMPREHENSIVE_REPORT.pdf
+│   ├── LULC_PROJECT_EXECUTIVE_REPORT.pdf
+│   ├── LULC_Presentation_SlideDeck.pdf
+│   ├── LULC_Presentation_SlideDeck.pptx
+│   ├── LULC_TECHNICAL_AUDIT_REPORT.md
+│   └── sample_outputs/
+├── tests/                      # Automated unit tests (UNet shapes, losses, 7-tier rules)
+└── README.md
 ```
 
 ---
 
-## 🚀 Quickstart: Running Inference
+## 🧠 Two-Stage Model Progression & Engineering Highlights
 
+| Stage | Architecture | Parameters | Dataset / Resolution | Key Role |
+| :--- | :--- | :---: | :--- | :--- |
+| **Stage 1 (Baseline)** | Custom 3-Stage U-Net (`src/model.py`) | **7.71M** | Sentinel-2 (`10m`, 149.6k patches) & LoveDA | Baseline encoder–decoder (`64 → 128 → 256 → 512`) trained with hybrid Focal + Masked Dice + Lovász + Boundary loss (`src/losses.py`). |
+| **Stage 2 (Deployment)** | ResNet-50 SMP U-Net (`segmentation_models_pytorch`) | **32.58M** | LoveDA (`0.3m` sub-meter RGB) | Reaches **82.95% Pixel Accuracy** using standard 3-channel RGB (no SWIR/NIR required), paired with 7-tier post-processing (`src/inference.py`). |
+
+### Latency & Deployment Profile
+* **GPU Runtime (CUDA / T4):** Sub-second forward pass + post-processing for $1024\times1024$ RGB imagery in the Gradio interface ([hf_space/app.py](hf_space/app.py)).
+* **CPU Cloud Fallback:** Runs natively on CPU instances when GPU queueing is unavailable (~1–2 min on shared CPU Spaces).
+
+### 7-Tier Domain Post-Processing (`src/inference.py`)
+1. **Tier 0 (Logit Banning):** Suppresses No-Data (`0`) and Background (`1`) logits with `-1e9`.
+2. **Rules 1–6 (Cascaded Tensor Overrides):** Scene-aware disambiguation for metal/agricultural roofs, barren vs. building edges, water shadow reclaiming (Tree/Building shadows), hidden canopy rooftops, and low-confidence road pixels.
+3. **Rule 7 (OpenCV Road Morphology):** Applies `cv2.MORPH_CLOSE` with a $7\times7$ rectangular kernel to bridge fragmented road segments.
+
+---
+
+## 🚀 Quickstart
+
+### 1. Run Automated Unit Tests
 ```bash
-# 1. Activate virtual environment
-source .venv/bin/activate
+pytest -v
+```
 
-# 2. Run the 7-tier inference pipeline with OpenCV road morphology
-python "final folder/code/final_inference_pipeline.py"
+### 2. Train Custom U-Net or ResNet-50 U-Net
+```bash
+python -m src.train \
+  --data-dir /path/to/SEN-2_LULC \
+  --arch custom_unet \
+  --epochs 10 \
+  --batch-size 32 \
+  --output unet_lulc_weights_full.pth
+```
+
+### 3. Run Inference & 7-Tier Post-Processing
+```bash
+python -m src.inference \
+  --arch resnet50_unet \
+  --weights best_loveda_resnet50.pth \
+  --image hf_space/examples/iit_kgp_campus.jpg \
+  --output prediction_mask.png
+```
+
+### 4. Launch Local Gradio Demo
+```bash
+LULC_WEIGHTS_PATH=best_loveda_resnet50.pth python hf_space/app.py
 ```
 
 ---
 
-## 📊 Performance & Highlights
-* **82.95% Pixel Accuracy** achieved with sub-meter ($0.3\text{m}$) LoveDA imagery using standard 3-channel RGB.
-* **7-Tier Post-Processing:** Logit suppression ($-10^9$), shadow reclaimer against false water classifications, canopy rooftop fixes, and OpenCV $7\times7$ morphological road closing (`cv2.MORPH_CLOSE`).
-* **Hugging Face Spaces Deployment:** Live coordinate queries via Google Maps API with interactive Plotly probability distributions.
+## 📚 Reports & Deliverables
+* Master Academic Paper: [Abhishek_Gupta_23CE10003_Academic_Report.pdf](reports/Abhishek_Gupta_23CE10003_Academic_Report.pdf)
+* 4-Page Executive Report: [LULC_MASTER_COMPREHENSIVE_REPORT.pdf](reports/LULC_MASTER_COMPREHENSIVE_REPORT.pdf)
+* Technical Audit Dossier: [LULC_TECHNICAL_AUDIT_REPORT.md](reports/LULC_TECHNICAL_AUDIT_REPORT.md)
