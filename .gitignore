@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+*.pth
+*.pt
+*.ckpt
+loveDA/
+check if the files are same /
+.DS_Store
